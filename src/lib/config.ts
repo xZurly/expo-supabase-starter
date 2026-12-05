@@ -21,6 +21,28 @@ export type RawSupabaseEnv = {
 
 const SECRET_KEY_PREFIX = 'sb_secret_';
 
+const BASE64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+/** Minimal base64 decoder, used when the runtime has no global `atob`. */
+function decodeBase64(input: string): string {
+  const atob = (globalThis as { atob?: (data: string) => string }).atob;
+  if (typeof atob === 'function') return atob(input);
+  let bits = 0;
+  let buffer = 0;
+  let output = '';
+  for (const char of input.replace(/=+$/, '')) {
+    const value = BASE64_ALPHABET.indexOf(char);
+    if (value < 0) throw new Error('Invalid base64');
+    buffer = (buffer << 6) | value;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      output += String.fromCharCode((buffer >> bits) & 0xff);
+    }
+  }
+  return output;
+}
+
 /** Decodes the payload of a JWT without verifying it. Returns null when it is not a JWT. */
 export function decodeJwtPayload(token: string): Record<string, unknown> | null {
   const parts = token.split('.');
@@ -28,9 +50,7 @@ export function decodeJwtPayload(token: string): Record<string, unknown> | null 
   try {
     const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
     const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-    const decode = (globalThis as { atob?: (data: string) => string }).atob;
-    if (typeof decode !== 'function') return null;
-    const json = decode(padded);
+    const json = decodeBase64(padded);
     const value: unknown = JSON.parse(json);
     return value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
   } catch {

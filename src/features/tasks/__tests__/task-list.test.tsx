@@ -56,10 +56,8 @@ describe('TaskList (offline-first)', () => {
     await addTask('Buy milk');
 
     await fireEvent.press(screen.getByRole('checkbox', { name: 'Buy milk' }));
-    await waitFor(async () => {
-      const [task] = await device.opened[0]!.listTasks();
-      expect(task?.completed).toBe(true);
-    });
+    // The store persists every change synchronously to the emulated disk.
+    await waitFor(() => expect(device.disk[ALICE]?.tasks[0]?.completed).toBe(true));
 
     await fireEvent.press(screen.getByRole('button', { name: 'Delete Buy milk' }));
     await waitFor(() => expect(screen.queryByText('Buy milk')).toBeNull());
