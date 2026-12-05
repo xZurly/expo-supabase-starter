@@ -29,7 +29,7 @@ export default function AppLayout() {
           options={{
             title: 'Tasks',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons name="checkbox-outline" color={color} size={size} />
+              <Ionicons name="checkbox-outline" color={color as string} size={size} />
             ),
           }}
         />
@@ -38,7 +38,7 @@ export default function AppLayout() {
           options={{
             title: 'Settings',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons name="settings-outline" color={color} size={size} />
+              <Ionicons name="settings-outline" color={color as string} size={size} />
             ),
           }}
         />

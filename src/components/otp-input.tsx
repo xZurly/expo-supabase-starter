@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { sanitizeOtp } from '@/lib/validation';
@@ -32,7 +32,7 @@ export function OtpInput({
   editable = true,
 }: OtpInputProps) {
   const { colors, scheme } = useTheme();
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const handleChange = (text: string) => {
     const next = sanitizeOtp(text, length);
@@ -103,7 +103,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   hiddenInput: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     opacity: 0.02,
     color: 'transparent',
   },
