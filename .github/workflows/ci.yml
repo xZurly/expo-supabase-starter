@@ -42,7 +42,28 @@ jobs:
         run: npm run format:check
 
       - name: Unit and component tests
-        run: npm run test:ci
+        run: npm run test:ci -- --json --outputFile=jest-results.json
+
+      # Turns failing test files into annotations, visible on the run and on PRs.
+      - name: Report Jest failures
+        if: failure()
+        run: |
+          node -e '
+          const fs = require("fs");
+          if (!fs.existsSync("jest-results.json")) {
+            console.log("::error title=Jest::Jest did not produce a results file");
+            process.exit(0);
+          }
+          const r = JSON.parse(fs.readFileSync("jest-results.json", "utf8"));
+          const esc = (s) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+          for (const suite of r.testResults) {
+            if (suite.status !== "failed") continue;
+            const file = suite.name.replace(process.cwd() + "/", "");
+            const message = (suite.message || "").replace(/\u001b\[[0-9;]*m/g, "").slice(0, 3000);
+            console.log(`::error file=${file},title=Jest failed: ${file}::${esc(message)}`);
+          }
+          console.log(`::notice title=Jest summary::${r.numFailedTestSuites} of ${r.numTotalTestSuites} suites failed, ${r.numFailedTests} of ${r.numTotalTests} tests failed`);
+          '
 
   database:
     name: Database migrations and RLS tests

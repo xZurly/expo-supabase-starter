@@ -44,3 +44,4 @@ supabase/.temp
 
 # TypeScript
 *.tsbuildinfo
+jest-results.json
