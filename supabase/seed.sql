@@ -1,0 +1,3 @@
+-- Seed data for local development, applied by `supabase db reset`.
+-- Intentionally empty: sign in through the app with any email address and
+-- read the code in the local mail viewer (the URL is printed by `supabase start`).

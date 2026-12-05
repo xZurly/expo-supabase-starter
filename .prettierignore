@@ -1,0 +1,9 @@
+node_modules
+coverage
+dist
+.expo
+ios
+android
+package-lock.json
+supabase/.temp
+supabase/templates
